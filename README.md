@@ -101,7 +101,7 @@ Source files are also checked for required columns before ingestion.
 Clone the repository:
 
 ```powershell
-git clone https://github.com/abdulfadhil/olist-ecommerce-data-pipeline.git
+git clone https://github.com/abdulfadhilm/olist-ecommerce-data-pipeline.git
 Set-Location olist-ecommerce-data-pipeline
 ```
 
