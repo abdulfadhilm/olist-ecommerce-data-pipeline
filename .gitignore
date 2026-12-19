@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local dataset and generated data
+data/raw/
+data/processed/
+data/rejected/
+
+# DuckDB
+*.duckdb
+*.duckdb.wal
+
+# Pipeline output
+pipeline.log
+pipeline_report.json
+
+# Build artifacts
+build/
+dist/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
