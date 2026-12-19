@@ -1,6 +1,6 @@
 # Olist E-Commerce Data Pipeline
 
-A local batch pipeline that validates Olist e-commerce data and builds analytics-ready tables.
+A Python and DuckDB pipeline for validating and transforming Olist e-commerce data.
 
 ## Pipeline
 
@@ -8,13 +8,10 @@ A local batch pipeline that validates Olist e-commerce data and builds analytics
 Olist CSV files
       |
       v
-Data ingestion
+Ingestion and schema checks
       |
       v
-Source views
-      |
-      v
-Data quality checks
+Data quality validation
       |
       v
 Data transformations
@@ -22,32 +19,31 @@ Data transformations
       v
 DuckDB warehouse
       |
-      +----> Parquet exports
+      +----> Parquet files
       |
       v
 SQL analytics views
 ```
 
-Each run also generates a pipeline report and an execution log.
+The pipeline also creates an execution report and log.
 
-Order items and payments are aggregated separately before joining the order summary to prevent one-to-many joins from inflating totals.
-
-The pipeline creates 12 transformation views, 9 warehouse tables, 9 Parquet files and 8 analytics views.
+Order items and payments are aggregated separately before joining the order summary. This prevents one-to-many joins from inflating totals.
 
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Pipeline implementation and execution |
-| SQL | Data transformations and analytics |
+| Python | Pipeline execution, ingestion and validation |
+| SQL | Data transformations and analytics queries |
 | DuckDB | Data processing and analytical storage |
-| Parquet | Compressed storage for processed data |
+
+Parquet is used to store the processed tables.
 
 ## Dataset
 
 **Source:** [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
-Download the dataset and place these eight files in `data/raw/`:
+Place these eight CSV files in `data/raw/`:
 
 - `olist_orders_dataset.csv`
 - `olist_order_items_dataset.csv`
@@ -80,13 +76,12 @@ Create and activate a virtual environment:
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
-Install the project and development dependencies:
+Install the project:
 
 ```powershell
-python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 ```
 
@@ -110,20 +105,22 @@ python -m app
 
 The pipeline runs 21 checks:
 
-- **16 error-severity checks:** duplicate identifiers, invalid review scores, negative monetary values and missing dataset relationships.
-- **5 warning-severity checks:** invalid installment counts, repeated review IDs, timestamp inconsistencies and missing delivery timestamps.
+- **16 error checks:** Invalid values, duplicate identifiers and missing relationships.
+- **5 warning checks:** Installment issues, repeated review IDs and timestamp inconsistencies.
 
-A failed error-severity check stops the pipeline. Warning-level findings are retained and reported.
+Failed error checks stop the pipeline. Warning findings are reported without removing the affected records.
+
+Source files are also checked for required columns before ingestion.
 
 ## Warehouse and Analytics
 
-The DuckDB warehouse contains nine tables:
+The warehouse contains nine tables:
 
 `orders`, `order_items`, `customers`, `products`, `sellers`, `payments`, `reviews`, `category_translation` and `order_summary`.
 
-Each table is also exported as a ZSTD-compressed Parquet file.
+Each table is exported as a ZSTD-compressed Parquet file.
 
-The eight analytics views are:
+The pipeline creates eight analytics views:
 
 | View | Purpose |
 |---|---|
@@ -136,18 +133,16 @@ The eight analytics views are:
 | `analytics_review_scores` | Review score distribution |
 | `analytics_seller_performance` | Seller-level sales |
 
-Item revenue, freight revenue and payment totals are maintained as separate measures.
-
 ## Outputs
 
 | Output | Description |
 |---|---|
 | `olist.duckdb` | Analytical database |
 | `data/processed/` | Parquet exports |
-| `pipeline_report.json` | Execution results and data quality report |
+| `pipeline_report.json` | Execution results and quality findings |
 | `pipeline.log` | Execution log |
 
-All outputs are generated locally and excluded from Git.
+Generated outputs remain local and are excluded from Git.
 
 ## Project Structure
 
@@ -183,33 +178,26 @@ All outputs are generated locally and excluded from Git.
 
 ## Tests
 
-Run the test suite:
+Run the tests:
 
 ```powershell
 python -m pytest -v
 ```
 
-Run code quality checks:
+Run the code checks:
 
 ```powershell
 python -m ruff check app tests
 python -m ruff format --check app tests
 ```
 
-Tests use synthetic data and temporary databases. The full Olist dataset is not required to run them.
+Tests use synthetic data and temporary databases. They do not require the full Olist dataset.
 
 ## Scope and Limitations
 
-This project implements local batch data processing. It does not include:
+This is a local batch pipeline. It does not include streaming, cloud infrastructure, workflow orchestration, machine learning, a web dashboard or row-level rejected-record quarantine.
 
-- Real-time or streaming processing
-- Distributed or cloud infrastructure
-- Workflow orchestration
-- Machine learning
-- A web dashboard
-- Row-level rejected-record quarantine
-
-Data quality checks operate at dataset level. Warning-level findings are reported rather than automatically removed.
+Warning-level data quality findings are reported rather than automatically removed.
 
 ## Licence
 
