@@ -94,3 +94,73 @@ def test_failed_export_does_not_replace_warehouse_tables(tmp_path):
 
     finally:
         connection.close()
+
+
+def test_failed_parquet_publish_preserves_existing_outputs(connection, tmp_path, monkeypatch):
+    from pathlib import Path
+
+    build_warehouse(connection, tmp_path)
+
+    original_parquet = {
+        filename: (tmp_path / filename).read_bytes() for _, _, filename in WAREHOUSE_TABLES
+    }
+
+    connection.execute("INSERT INTO stg_orders VALUES (2)")
+
+    original_replace = Path.replace
+
+    def fail_during_publish(self, target):
+        target = Path(target)
+
+        if target.name == "order_items.parquet" and ".tmp.parquet" in self.name:
+            raise OSError("Simulated Parquet publishing failure.")
+
+        return original_replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", fail_during_publish)
+
+    with pytest.raises(RuntimeError, match="Warehouse build failed"):
+        build_warehouse(connection, tmp_path)
+
+    order_count = connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
+
+    assert order_count == 1
+
+    for filename, original_bytes in original_parquet.items():
+        assert (tmp_path / filename).read_bytes() == original_bytes
+
+    assert list(tmp_path.glob(".*.tmp.parquet")) == []
+
+
+def test_failed_restore_preserves_backup_files(connection, tmp_path, monkeypatch):
+    from pathlib import Path
+
+    build_warehouse(connection, tmp_path)
+
+    original_orders = (tmp_path / "orders.parquet").read_bytes()
+    connection.execute("INSERT INTO stg_orders VALUES (2)")
+
+    original_replace = Path.replace
+
+    def fail_during_publish_and_restore(self, target):
+        target = Path(target)
+
+        if target.name == "order_items.parquet" and ".tmp.parquet" in self.name:
+            raise OSError("Simulated Parquet publishing failure.")
+
+        if target.name == "orders.parquet" and ".backup.parquet" in self.name:
+            raise OSError("Simulated backup restoration failure.")
+
+        return original_replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", fail_during_publish_and_restore)
+
+    with pytest.raises(RuntimeError, match="Could not restore orders.parquet"):
+        build_warehouse(connection, tmp_path)
+
+    assert (tmp_path / "orders.parquet").read_bytes() != original_orders
+
+    backup_files = list(tmp_path.glob(".orders.*.backup.parquet"))
+
+    assert len(backup_files) == 1
+    assert backup_files[0].read_bytes() == original_orders
