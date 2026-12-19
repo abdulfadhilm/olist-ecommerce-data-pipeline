@@ -103,9 +103,9 @@ python -m app
 
 ## Data Quality
 
-The pipeline runs 21 checks:
+The pipeline runs 24 checks:
 
-- **16 error checks:** Invalid values, duplicate identifiers and missing relationships.
+- **19 error checks:** Invalid values, duplicate identifiers and missing relationships.
 - **5 warning checks:** Installment issues, repeated review IDs and timestamp inconsistencies.
 
 Failed error checks stop the pipeline. Warning findings are reported without removing the affected records.

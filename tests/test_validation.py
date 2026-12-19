@@ -60,8 +60,50 @@ def connection():
 def test_empty_valid_sources_pass_all_checks(connection):
     results = run_quality_checks(connection)
 
-    assert len(results) == 21
+    assert len(results) == 24
     assert all(result["status"] == "passed" for result in results)
+
+
+def test_null_item_price_is_reported_as_error(connection):
+    connection.execute("""
+        INSERT INTO raw_order_items (price)
+        VALUES (NULL)
+    """)
+
+    results = run_quality_checks(connection)
+    check = next(result for result in results if result["name"] == "null_item_prices")
+
+    assert check["severity"] == "error"
+    assert check["status"] == "failed"
+    assert check["count"] == 1
+
+
+def test_null_freight_value_is_reported_as_error(connection):
+    connection.execute("""
+        INSERT INTO raw_order_items (freight_value)
+        VALUES (NULL)
+    """)
+
+    results = run_quality_checks(connection)
+    check = next(result for result in results if result["name"] == "null_freight_values")
+
+    assert check["severity"] == "error"
+    assert check["status"] == "failed"
+    assert check["count"] == 1
+
+
+def test_null_payment_value_is_reported_as_error(connection):
+    connection.execute("""
+        INSERT INTO raw_payments (payment_value)
+        VALUES (NULL)
+    """)
+
+    results = run_quality_checks(connection)
+    check = next(result for result in results if result["name"] == "null_payment_values")
+
+    assert check["severity"] == "error"
+    assert check["status"] == "failed"
+    assert check["count"] == 1
 
 
 def test_invalid_review_score_is_reported_as_error(connection):

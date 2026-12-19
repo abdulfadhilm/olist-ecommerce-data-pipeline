@@ -97,6 +97,36 @@ QUALITY_CHECKS = (
         """,
     },
     {
+        "name": "null_item_prices",
+        "severity": "error",
+        "description": "Order item prices cannot be null.",
+        "sql": """
+            SELECT COUNT(*)
+            FROM raw_order_items
+            WHERE price IS NULL
+        """,
+    },
+    {
+        "name": "null_freight_values",
+        "severity": "error",
+        "description": "Freight values cannot be null.",
+        "sql": """
+            SELECT COUNT(*)
+            FROM raw_order_items
+            WHERE freight_value IS NULL
+        """,
+    },
+    {
+        "name": "null_payment_values",
+        "severity": "error",
+        "description": "Payment values cannot be null.",
+        "sql": """
+            SELECT COUNT(*)
+            FROM raw_payments
+            WHERE payment_value IS NULL
+        """,
+    },
+    {
         "name": "negative_item_prices",
         "severity": "error",
         "description": "Order item prices cannot be negative.",

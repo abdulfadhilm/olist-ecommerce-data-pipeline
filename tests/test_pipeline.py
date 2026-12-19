@@ -145,7 +145,7 @@ def test_pipeline_completes_with_valid_source_files(tmp_path):
     assert report["errors"] == []
 
     assert report["summary"]["source_files"] == 8
-    assert report["summary"]["quality_checks"] == 21
+    assert report["summary"]["quality_checks"] == 24
     assert report["summary"]["failed_checks"] == 0
     assert report["summary"]["warning_checks"] == 0
     assert report["summary"]["warning_records"] == 0
