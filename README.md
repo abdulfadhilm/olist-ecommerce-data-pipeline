@@ -1,6 +1,6 @@
 # Olist E-Commerce Data Pipeline
 
-A Python and SQL pipeline that processes Olist e-commerce data, checks data quality, and builds analytics-ready tables using DuckDB and Parquet.
+A local batch pipeline that validates Olist e-commerce data and builds analytics-ready tables.
 
 ## Pipeline
 
@@ -17,30 +17,29 @@ Source views
 Data quality checks
       |
       v
-Data transformation
+Data transformations
       |
       v
 DuckDB warehouse
       |
-      v
-Parquet exports
+      +----> Parquet exports
       |
       v
 SQL analytics views
 ```
 
-Each run also produces an execution report and a log.
+Each run also generates a pipeline report and an execution log.
 
-Order items and payments are aggregated separately before being joined into the order summary. This prevents one-to-many joins from inflating totals.
+Order items and payments are aggregated separately before joining the order summary to prevent one-to-many joins from inflating totals.
 
-The pipeline builds 12 transformation views, nine warehouse tables, nine Parquet files and eight analytics views.
+The pipeline creates 12 transformation views, 9 warehouse tables, 9 Parquet files and 8 analytics views.
 
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Pipeline implementation and execution |
-| SQL | Data queries, transformations and analytics |
+| SQL | Data transformations and analytics |
 | DuckDB | Data processing and analytical storage |
 | Parquet | Compressed storage for processed data |
 
@@ -99,7 +98,7 @@ Create the raw data directory:
 New-Item -ItemType Directory -Force .\data\raw
 ```
 
-Place the eight CSV files in `data/raw/`.
+Place the eight dataset files in `data/raw/`.
 
 ### Run the Pipeline
 
@@ -109,18 +108,12 @@ python -m app
 
 ## Data Quality
 
-The pipeline performs 21 checks: 16 error-level checks and 5 warning-level checks, covering:
+The pipeline runs 21 checks:
 
-- Duplicate identifiers and composite keys
-- Invalid review scores
-- Negative prices, freight and payment values
-- Payment installment counts
-- Relationships between datasets
-- Repeated review IDs
-- Order timestamp inconsistencies
-- Missing delivery timestamps for delivered orders
+- **16 error-severity checks:** duplicate identifiers, invalid review scores, negative monetary values and missing dataset relationships.
+- **5 warning-severity checks:** invalid installment counts, repeated review IDs, timestamp inconsistencies and missing delivery timestamps.
 
-Errors stop the pipeline. Warning-level anomalies are retained and reported rather than silently removed or changed.
+A failed error-severity check stops the pipeline. Warning-level findings are retained and reported.
 
 ## Warehouse and Analytics
 
@@ -130,7 +123,7 @@ The DuckDB warehouse contains nine tables:
 
 Each table is also exported as a ZSTD-compressed Parquet file.
 
-The eight SQL analytics views are:
+The eight analytics views are:
 
 | View | Purpose |
 |---|---|
@@ -151,7 +144,7 @@ Item revenue, freight revenue and payment totals are maintained as separate meas
 |---|---|
 | `olist.duckdb` | Analytical database |
 | `data/processed/` | Parquet exports |
-| `pipeline_report.json` | Pipeline results and data quality report |
+| `pipeline_report.json` | Execution results and data quality report |
 | `pipeline.log` | Execution log |
 
 All outputs are generated locally and excluded from Git.
@@ -160,32 +153,32 @@ All outputs are generated locally and excluded from Git.
 
 ```text
 .
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── app/
-│   ├── __init__.py
-│   ├── __main__.py
-│   ├── analytics.py
-│   ├── config.py
-│   ├── ingestion.py
-│   ├── pipeline.py
-│   ├── transform.py
-│   ├── validation.py
-│   └── warehouse.py
-├── sql/
-│   └── analytics.sql
-├── tests/
-│   ├── test_analytics.py
-│   ├── test_ingestion.py
-│   ├── test_pipeline.py
-│   ├── test_transform.py
-│   ├── test_validation.py
-│   └── test_warehouse.py
-├── .gitignore
-├── LICENSE
-├── README.md
-└── pyproject.toml
+|-- .github/
+|   `-- workflows/
+|       `-- ci.yml
+|-- app/
+|   |-- __init__.py
+|   |-- __main__.py
+|   |-- analytics.py
+|   |-- config.py
+|   |-- ingestion.py
+|   |-- pipeline.py
+|   |-- transform.py
+|   |-- validation.py
+|   `-- warehouse.py
+|-- sql/
+|   `-- analytics.sql
+|-- tests/
+|   |-- test_analytics.py
+|   |-- test_ingestion.py
+|   |-- test_pipeline.py
+|   |-- test_transform.py
+|   |-- test_validation.py
+|   `-- test_warehouse.py
+|-- .gitignore
+|-- LICENSE
+|-- README.md
+`-- pyproject.toml
 ```
 
 ## Tests
@@ -207,9 +200,7 @@ Tests use synthetic data and temporary databases. The full Olist dataset is not 
 
 ## Scope and Limitations
 
-This project implements local batch data processing.
-
-It does not include:
+This project implements local batch data processing. It does not include:
 
 - Real-time or streaming processing
 - Distributed or cloud infrastructure
@@ -218,7 +209,7 @@ It does not include:
 - A web dashboard
 - Row-level rejected-record quarantine
 
-Data quality checks operate at dataset level. Warning-level records are reported, not automatically removed.
+Data quality checks operate at dataset level. Warning-level findings are reported rather than automatically removed.
 
 ## Licence
 
