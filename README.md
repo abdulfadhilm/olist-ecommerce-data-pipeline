@@ -1,6 +1,6 @@
 # Olist E-Commerce Data Pipeline
 
-A Python and SQL batch pipeline for processing the Brazilian E-Commerce Public Dataset by Olist. It validates and transforms source data, builds a DuckDB warehouse and produces Parquet exports and SQL analytics views.
+A batch data pipeline built with Python and SQL to process Olist e-commerce data, validate records, and create analytical datasets using DuckDB and Parquet.
 
 ## Pipeline
 
